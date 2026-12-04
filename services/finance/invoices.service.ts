@@ -34,7 +34,7 @@ async function generateInvoiceForEnrollment(
     termId: string;
     createdBy: string;
   },
-): Promise<{ status: 'CREATED' | 'SKIPPED_EXISTING'; invoiceId: string | null; error?: string }> {
+): Promise<{ status: 'CREATED' | 'SKIPPED_EXISTING' | 'FAILED'; invoiceId: string | null; error?: string }> {
   const structureItems = await tx
     .select({
       id: feeStructureItems.id,

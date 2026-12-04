@@ -1,12 +1,12 @@
 import 'server-only';
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, sql, inArray } from 'drizzle-orm';
 
-import { ForbiddenError, NotFoundError } from '@/common/errors/api-error';
+import { ForbiddenError } from '@/common/errors/api-error';
 import type { AuthenticatedUser } from '@/common/auth/session';
 import { PERMISSIONS } from '@/common/guards/permissions';
 import { db } from '@/db';
-import { classTeacherAssignments, enrollments } from '@/db/schema';
+import { classTeacherAssignments, enrollments, staff } from '@/db/schema';
 
 /**
  * Financial visibility follows permissions, not designations:
@@ -29,8 +29,8 @@ export async function assertStudentFinancialsVisible(auth: AuthenticatedUser, st
           sql`${classTeacherAssignments.endDate} IS NULL`,
         ),
       )
-      .innerJoin(sql`staff s`, sql`s.id = ${classTeacherAssignments.staffId} and s.user_id = ${auth.userId}`)
-      .where(eq(enrollments.studentId, studentId))
+      .innerJoin(staff, eq(classTeacherAssignments.staffId, staff.id))
+      .where(and(eq(enrollments.studentId, studentId), eq(staff.userId, auth.userId)))
       .limit(1);
 
     if (row) return;
@@ -44,7 +44,7 @@ export async function assignedClassIdsForUser(userId: string): Promise<string[]>
   const rows = await db
     .select({ classId: classTeacherAssignments.classId })
     .from(classTeacherAssignments)
-    .innerJoin(sql`staff s`, sql`s.id = ${classTeacherAssignments.staffId}`)
-    .where(and(sql`s.user_id = ${userId}`, sql`${classTeacherAssignments.endDate} IS NULL`));
+    .innerJoin(staff, eq(classTeacherAssignments.staffId, staff.id))
+    .where(and(eq(staff.userId, userId), sql`${classTeacherAssignments.endDate} IS NULL`));
   return rows.map((r) => r.classId);
 }

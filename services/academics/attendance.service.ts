@@ -335,14 +335,14 @@ export async function listStudentAttendance(auth: AuthenticatedUser, studentId: 
       date: attendanceSessions.date,
       status: attendanceEntries.status,
       reason: attendanceEntries.reason,
-      className: sql<string>`${classLevels_table.name} || ' ' || ${classes.arm}`,
+      className: sql<string>`${classLevels.name} || ' ' || ${classes.arm}`,
       sessionId: attendanceSessions.id,
     })
     .from(attendanceEntries)
     .innerJoin(attendanceSessions, eq(attendanceEntries.attendanceSessionId, attendanceSessions.id))
     .innerJoin(enrollments, eq(attendanceEntries.enrollmentId, enrollments.id))
     .innerJoin(classes, eq(attendanceSessions.classId, classes.id))
-    .innerJoin(classLevels_table, eq(classes.levelId, classLevels_table.id))
+    .innerJoin(classLevels, eq(classes.levelId, classLevels.id))
     .where(eq(enrollments.studentId, studentId))
     .orderBy(desc(attendanceSessions.date))
     .limit(200);

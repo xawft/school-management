@@ -146,11 +146,11 @@ export async function getStudentBalance(auth: AuthenticatedUser, studentId: stri
 
   const [row] = await db
     .select({
-      chargedKobo: sql<number>`COALESCE(SUM(l.total), 0)::bigint`.mapWith(Number),
+      chargedKobo: sql<number>`COALESCE(SUM(${invoiceLines.amountKobo}), 0)::bigint`.mapWith(Number),
     })
-    .from(sql`invoices i`)
-    .innerJoin(sql`enrollments e`, sql`e.id = i.enrollment_id and e.student_id = ${studentId}`)
-    .innerJoin(sql`invoice_lines l`, sql`l.invoice_id = i.id`);
+    .from(invoiceLines)
+    .innerJoin(invoices, eq(invoiceLines.invoiceId, invoices.id))
+    .innerJoin(enrollments, and(eq(invoices.enrollmentId, enrollments.id), eq(enrollments.studentId, studentId)));
 
   const [paidRow] = await db
     .select({
@@ -258,7 +258,7 @@ async function applyAllocations(
     .select({ id: invoices.id, status: invoices.status })
     .from(invoices)
     .where(inArray(invoices.id, invoiceIds))
-    .for('update', { of: invoices, skipLocked: false });
+    .for('update', { of: invoices });
 
   const byId = new Map(lockedInvoices.map((i) => [i.id, i]));
   for (const id of invoiceIds) {
