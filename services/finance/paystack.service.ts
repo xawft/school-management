@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { writeAudit } from '@/common/audit/audit';
 import { BadRequestError, NotFoundError } from '@/common/errors/api-error';
@@ -8,11 +8,10 @@ import type { AuthenticatedUser } from '@/common/auth/session';
 import { assertPermission, PERMISSIONS } from '@/common/guards/permissions';
 import { db } from '@/db';
 import {
-  enrollments,
-  invoices,
   parents,
   payments,
   schoolSettings,
+  studentGuardians,
   students,
   webhookEvents,
 } from '@/db/schema';
@@ -55,19 +54,17 @@ export async function initializePaystackPayment(
   const [student] = await db
     .select({
       id: students.id,
-      firstName: students.firstName,
-      lastName: students.lastName,
-      userId: students.userId,
       parentUserId: parents.userId,
+      parentEmail: parents.email,
     })
     .from(students)
-    .leftJoin(studentGuardiansJoin, sql`${studentGuardiansJoin.studentId} = ${students.id}`)
-    .leftJoin(parents, sql`${parents.id} = ${studentGuardiansJoin.parentId}`)
+    .leftJoin(studentGuardians, eq(studentGuardians.studentId, students.id))
+    .leftJoin(parents, eq(parents.id, studentGuardians.parentId))
     .where(eq(students.id, input.studentId))
     .limit(1);
   if (!student) throw new NotFoundError('Student');
 
-  const email = auth.email ?? `${auth.userId}@noreply.school.local`;
+  const email = auth.email ?? student.parentEmail ?? `${auth.userId}@noreply.school.local`;
   const reference = `PSK-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   const callbackUrl = input.callbackUrl ?? `${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}/payments/callback`;
 
@@ -100,10 +97,6 @@ export async function initializePaystackPayment(
 
   return result;
 }
-
-// Small alias so the join below reads clearly.
-import { studentGuardians } from '@/db/schema';
-const studentGuardiansJoin = studentGuardians;
 
 /**
  * Verifies a Paystack reference server-side and posts the payment if it is
