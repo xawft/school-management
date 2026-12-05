@@ -13,6 +13,7 @@ import {
   emailOutbox,
   emailQuota,
   parents,
+  enrollments,
   studentGuardians,
   students,
 } from '@/db/schema';
@@ -56,10 +57,6 @@ async function resolveAudience(
 
   if (audience === 'CLASS') {
     if (!opts.classId) throw new BadRequestError('A class must be selected.');
-    const classStudents = db
-      .select({ id: students.id })
-      .from(students)
-      .where(eq(students.classId, opts.classId));
     return db
       .selectDistinct({
         email: base.email,
@@ -67,9 +64,13 @@ async function resolveAudience(
       })
       .from(studentGuardians)
       .innerJoin(parents, eq(studentGuardians.parentId, parents.id))
+      .innerJoin(students, eq(studentGuardians.studentId, students.id))
+      .innerJoin(
+        enrollments,
+        and(eq(enrollments.studentId, students.id), eq(enrollments.classId, opts.classId)),
+      )
       .where(
         and(
-          inArray(studentGuardians.studentId, classStudents),
           eq(parents.emailInvalid, false),
           eq(studentGuardians.canReceiveNotifications, true),
           sql`${base.email} IS NOT NULL`,
@@ -184,10 +185,11 @@ export async function cancelEmailBatch(auth: AuthenticatedUser, id: string, ip: 
 
 async function consumeQuota(count: number): Promise<boolean> {
   const day = new Date().toISOString().slice(0, 10);
-  const capRow = await db.execute<{ daily_bulk_email_cap: number }>(
+  const capResult = await db.execute(
     sql`SELECT daily_bulk_email_cap FROM school_settings WHERE singleton_key = 1`,
   );
-  const cap = capRow.rows[0]?.daily_bulk_email_cap ?? 250;
+  const capRows = capResult as unknown as { rows: Array<{ daily_bulk_email_cap: number | null }> };
+  const cap = capRows.rows[0]?.daily_bulk_email_cap ?? 250;
 
   await db
     .insert(emailQuota)
