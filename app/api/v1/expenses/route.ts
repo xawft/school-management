@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuth();
     const dto = await parseJsonBody(request, createExpenseSchema);
     const expense = await createExpense(auth, dto, getClientIp(request));
-    return createdResponse(expense, { message: 'Expense recorded' });
+    return createdResponse(expense, 'Expense recorded');
   } catch (error) {
     return errorResponse(error);
   }

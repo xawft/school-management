@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
       {},
       getClientIp(request),
     );
-    return createdResponse(result, { message: 'Invoice generation batch processed' });
+    return createdResponse(result, 'Invoice generation batch processed');
   } catch (error) {
     return errorResponse(error);
   }

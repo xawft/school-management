@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
       { classId: dto.classId },
       getClientIp(request),
     );
-    return createdResponse(result, { message: 'Class invoice generation batch processed' });
+    return createdResponse(result, 'Class invoice generation batch processed');
   } catch (error) {
     return errorResponse(error);
   }

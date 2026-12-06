@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuth();
     const dto = await parseJsonBody(request, createFeeStructureSchema);
     const structure = await createFeeStructure(auth, dto, getClientIp(request));
-    return createdResponse(structure, { message: 'Fee structure created' });
+    return createdResponse(structure, 'Fee structure created');
   } catch (error) {
     return errorResponse(error);
   }

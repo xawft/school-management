@@ -27,8 +27,12 @@ export async function POST(
   try {
     const auth = await requireAuth();
     const dto = await parseJsonBody(request, addFeeStructureItemSchema);
-    const item = await addFeeStructureItem(auth, context.params.id, dto, getClientIp(request));
-    return createdResponse(item, { message: 'Fee structure item added' });
+    const item = await addFeeStructureItem(auth, context.params.id, {
+      ...dto,
+      isRequired: dto.isRequired ?? true,
+      position: dto.position ?? 0,
+    }, getClientIp(request));
+    return createdResponse(item, 'Fee structure item added');
   } catch (error) {
     return errorResponse(error);
   }

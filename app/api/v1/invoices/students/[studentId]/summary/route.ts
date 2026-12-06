@@ -9,8 +9,8 @@ export async function GET(
   context: { params: { studentId: string } },
 ) {
   try {
-    const auth = await requireAuth();
-    const summary = await getFinancialSummaryForStudent(auth, context.params.studentId);
+    await requireAuth();
+    const summary = await getFinancialSummaryForStudent(context.params.studentId);
     return successResponse(summary);
   } catch (error) {
     return errorResponse(error);

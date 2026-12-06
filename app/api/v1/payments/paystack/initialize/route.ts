@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
       },
       getClientIp(request),
     );
-    return createdResponse(result, { message: 'Paystack transaction initialized' });
+    return createdResponse(result, 'Paystack transaction initialized');
   } catch (error) {
     return errorResponse(error);
   }

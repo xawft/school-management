@@ -36,7 +36,7 @@ export async function POST(
       dto,
       getClientIp(request),
     );
-    return createdResponse(selection, { message: 'Fee selection created' });
+    return createdResponse(selection, 'Fee selection created');
   } catch (error) {
     return errorResponse(error);
   }

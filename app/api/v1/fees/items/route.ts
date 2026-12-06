@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuth();
     const dto = await parseJsonBody(request, createFeeItemSchema);
     const item = await createFeeItem(auth, dto, getClientIp(request));
-    return createdResponse(item, { message: 'Fee item created' });
+    return createdResponse(item, 'Fee item created');
   } catch (error) {
     return errorResponse(error);
   }

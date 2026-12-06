@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuth();
     const dto = await parseJsonBody(request, recordPaymentSchema);
     const payment = await recordManualPayment(auth, dto, getClientIp(request));
-    return createdResponse(payment, { message: 'Payment recorded' });
+    return createdResponse(payment, 'Payment recorded');
   } catch (error) {
     return errorResponse(error);
   }
