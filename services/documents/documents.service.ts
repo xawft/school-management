@@ -10,7 +10,7 @@ import { BadRequestError, ForbiddenError, NotFoundError } from '@/common/errors/
 import type { AuthenticatedUser } from '@/common/auth/session';
 import { writeAudit } from '@/common/audit/audit';
 import { db } from '@/db';
-import { studentDocuments, studentGuardians, students } from '@/db/schema';
+import { parents, studentDocuments, studentGuardians, students } from '@/db/schema';
 
 const ALLOWED_MIME = new Set([
   'application/pdf',
@@ -49,10 +49,10 @@ async function assertCanReadStudentDocuments(auth: AuthenticatedUser, studentId:
   }
 
   const [linked] = await db
-    .select({ parentId: studentGuardians.parentId })
+    .select({ parentId: parents.id })
     .from(studentGuardians)
-    .innerJoin(students, eq(studentGuardians.studentId, students.id))
-    .where(and(eq(students.id, studentId), eq(students.userId, auth.userId)))
+    .innerJoin(parents, eq(studentGuardians.parentId, parents.id))
+    .where(and(eq(studentGuardians.studentId, studentId), eq(parents.userId, auth.userId)))
     .limit(1);
   if (linked) return;
 
