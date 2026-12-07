@@ -1,4 +1,4 @@
-import { drizzle } from 'drizzle-orm/postgres-js';
+import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import 'server-only';
 import * as schema from './schema';
@@ -17,13 +17,33 @@ function getDatabaseUrl(): string {
   return url;
 }
 
-const client = postgres(getDatabaseUrl(), {
-  prepare: false,
-  max: 10,
-  idle_timeout: 20,
-  connect_timeout: 10,
+// Lazy: the client is created on first query, not at module import, so that
+// build-time route analysis does not require a live database URL.
+let client: postgres.Sql | null = null;
+
+function getClient(): postgres.Sql {
+  if (!client) {
+    client = postgres(getDatabaseUrl(), {
+      prepare: false,
+      max: 10,
+      idle_timeout: 20,
+      connect_timeout: 10,
+    });
+  }
+  return client;
+}
+
+const db = new Proxy({} as PostgresJsDatabase<typeof schema>, {
+  get(_target, prop, receiver) {
+    const real = drizzle(getClient(), { schema, logger: false }) as unknown as Record<
+      string | symbol,
+      unknown
+    >;
+    const value = Reflect.get(real, prop, real);
+    return typeof value === 'function' ? value.bind(real) : value;
+  },
 });
 
-export const db = drizzle(client, { schema, logger: false });
 export { schema };
 export * from './schema';
+export { db };
