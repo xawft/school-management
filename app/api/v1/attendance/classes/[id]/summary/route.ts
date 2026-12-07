@@ -6,11 +6,11 @@ import { getClassAttendanceSummary } from '@/services/academics/attendance.servi
 
 export async function GET(
   request: NextRequest,
-  context: { params: { classId: string } },
+  context: { params: { id: string } },
 ) {
   try {
     const auth = await requireAuth();
-    const summary = await getClassAttendanceSummary(auth, context.params.classId);
+    const summary = await getClassAttendanceSummary(auth, context.params.id);
     return successResponse(summary);
   } catch (error) {
     return errorResponse(error);

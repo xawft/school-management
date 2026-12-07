@@ -6,11 +6,11 @@ import { listLessonNotes } from '@/services/academics/lesson-notes.service';
 
 export async function GET(
   request: NextRequest,
-  context: { params: { subjectId: string } },
+  context: { params: { id: string } },
 ) {
   try {
     const auth = await requireAuth();
-    const notes = await listLessonNotes(auth, { subjectId: context.params.subjectId });
+    const notes = await listLessonNotes(auth, { subjectId: context.params.id });
     return successResponse(notes);
   } catch (error) {
     return errorResponse(error);

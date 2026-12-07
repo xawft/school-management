@@ -6,11 +6,11 @@ import { listClassAttendance } from '@/services/academics/attendance.service';
 
 export async function GET(
   request: NextRequest,
-  context: { params: { classId: string } },
+  context: { params: { id: string } },
 ) {
   try {
     const auth = await requireAuth();
-    const sessions = await listClassAttendance(auth, context.params.classId);
+    const sessions = await listClassAttendance(auth, context.params.id);
     return successResponse(sessions);
   } catch (error) {
     return errorResponse(error);

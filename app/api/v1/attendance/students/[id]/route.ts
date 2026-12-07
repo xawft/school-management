@@ -6,11 +6,11 @@ import { listStudentAttendance } from '@/services/academics/attendance.service';
 
 export async function GET(
   request: NextRequest,
-  context: { params: { studentId: string } },
+  context: { params: { id: string } },
 ) {
   try {
     const auth = await requireAuth();
-    const records = await listStudentAttendance(auth, context.params.studentId);
+    const records = await listStudentAttendance(auth, context.params.id);
     return successResponse(records);
   } catch (error) {
     return errorResponse(error);
